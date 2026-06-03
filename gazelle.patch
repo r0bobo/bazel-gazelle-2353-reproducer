@@ -1,0 +1,28 @@
+--- a/internal/gazelle_binary.bzl
++++ b/internal/gazelle_binary.bzl
+@@ -17,6 +17,12 @@
+     "GoArchive",
+     "go_context",
+ )
++load(
++    "@io_bazel_rules_go//go/private:context.bzl",
++    "CGO_ATTRS",
++    "CGO_FRAGMENTS",
++    "CGO_TOOLCHAINS",
++)
+
+ def _gazelle_binary_impl(ctx):
+     go = go_context(ctx)
+@@ -106,9 +112,10 @@
+         "_srcs": attr.label(
+             default = "//cmd/gazelle:gazelle_lib",
+         ),
+-    },
++    } | CGO_ATTRS,
+     "executable": True,
+-    "toolchains": ["@io_bazel_rules_go//go:toolchain"],
++    "fragments": CGO_FRAGMENTS,
++    "toolchains": ["@io_bazel_rules_go//go:toolchain"] + CGO_TOOLCHAINS,
+ }
+
+ gazelle_binary = rule(**_gazelle_binary_kwargs)
